@@ -1,24 +1,126 @@
-import logo from './logo.svg';
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import 'bootstrap/dist/css/bootstrap.min.css';
+import 'bootstrap-icons/font/bootstrap-icons.css';
 import './App.css';
+
+// Layout Component
+import Layout from './components/layout/Layout';
+
+// Auth Components
+import Login from './components/auth/Login';
+import Register from './components/auth/Register';
+
+// Protected route component
+const ProtectedRoute = ({ children, requiredRole }) => {
+  const { user, loading } = useAuth();
+  
+  if (loading) {
+    return <div className="text-center p-5">Loading...</div>;
+  }
+  
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+  
+  if (requiredRole && user.role !== requiredRole) {
+    return <Navigate to={user.role === 'admin' ? '/admin/dashboard' : '/student/dashboard'} replace />;
+  }
+  
+  return children;
+};
 
 function App() {
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <AuthProvider>
+      <Router>
+        <Layout>
+          <Routes>
+            {/* Public Routes */}
+            <Route path="/" element={<Navigate to="/login" replace />} />
+            <Route path="/login" element={<Login />} />
+            
+            {/* Student Routes */}
+            <Route 
+              path="/student/dashboard" 
+              element={
+                <ProtectedRoute requiredRole="student">
+                  <React.Suspense fallback={<div>Loading...</div>}>
+                    {React.createElement(React.lazy(() => import('./pages/student/Dashboard')))}
+                  </React.Suspense>
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/student/new-request" 
+              element={
+                <ProtectedRoute requiredRole="student">
+                  <React.Suspense fallback={<div>Loading...</div>}>
+                    {React.createElement(React.lazy(() => import('./pages/student/NewRequest')))}
+                  </React.Suspense>
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/student/requests/:requestId" 
+              element={
+                <ProtectedRoute requiredRole="student">
+                  <React.Suspense fallback={<div>Loading...</div>}>
+                    {React.createElement(React.lazy(() => import('./pages/student/RequestDetails')))}
+                  </React.Suspense>
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/student/profile" 
+              element={
+                <ProtectedRoute requiredRole="student">
+                  <React.Suspense fallback={<div>Loading...</div>}>
+                    {React.createElement(React.lazy(() => import('./pages/student/Profile')))}
+                  </React.Suspense>
+                </ProtectedRoute>
+              } 
+            />
+            
+            {/* Admin Routes */}
+            <Route 
+              path="/admin/dashboard" 
+              element={
+                <ProtectedRoute requiredRole="admin">
+                  <React.Suspense fallback={<div>Loading...</div>}>
+                    {React.createElement(React.lazy(() => import('./pages/admin/Dashboard')))}
+                  </React.Suspense>
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/admin/requests" 
+              element={
+                <ProtectedRoute requiredRole="admin">
+                  <React.Suspense fallback={<div>Loading...</div>}>
+                    {React.createElement(React.lazy(() => import('./pages/admin/RequestManagement')))}
+                  </React.Suspense>
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/admin/users" 
+              element={
+                <ProtectedRoute requiredRole="admin">
+                  <React.Suspense fallback={<div>Loading...</div>}>
+                    {React.createElement(React.lazy(() => import('./pages/admin/UserManagement')))}
+                  </React.Suspense>
+                </ProtectedRoute>
+              } 
+            />
+            
+            {/* 404 Route */}
+            <Route path="*" element={<div className="text-center p-5">Page Not Found</div>} />
+          </Routes>
+        </Layout>
+      </Router>
+    </AuthProvider>
   );
 }
 
