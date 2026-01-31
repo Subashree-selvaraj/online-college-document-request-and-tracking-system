@@ -8,7 +8,7 @@ const Layout = ({ children }) => {
   const { user } = useAuth();
 
   return (
-    <div className="d-flex flex-column min-vh-100">
+    <div className="app-shell d-flex flex-column min-vh-100">
       <Navbar />
       <div className="flex-grow-1">
         {user ? (
@@ -17,13 +17,13 @@ const Layout = ({ children }) => {
               <Col md={3} lg={2} className="d-md-block d-none">
                 <Sidebar />
               </Col>
-              <Col md={9} lg={10} className="p-3">
-                {children}
+              <Col md={9} lg={10} className="content-surface">
+                <div className="fade-in-up">{children}</div>
               </Col>
             </Row>
           </Container>
         ) : (
-          <Container className="py-4">{children}</Container>
+          <div className="auth-route">{children}</div>
         )}
       </div>
     </div>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { Card, Row, Col, Button } from 'react-bootstrap';
+import { Row, Col, Button } from 'react-bootstrap';
 import { useAuth } from '../../context/AuthContext';
 import { requestsAPI } from '../../api';
 
@@ -32,13 +32,16 @@ const Dashboard = () => {
       
       // Process requests to ensure we have student information
       requests = requests.map(req => {
+        const requiredDate = req.requiredDate || req.formData?.requiredDate || req.formData?.deadlineDate || null;
+
         // If the student data is nested in a student property (from API)
         if (req.student) {
           return {
             ...req,
             studentName: req.student.name,
             studentEmail: req.student.email,
-            studentId: req.student._id
+            studentId: req.student._id,
+            requiredDate
           };
         }
         // If the studentId is an object with user details
@@ -47,11 +50,15 @@ const Dashboard = () => {
             ...req,
             studentName: req.studentId.name,
             studentEmail: req.studentId.email,
-            studentId: req.studentId._id
+            studentId: req.studentId._id,
+            requiredDate
           };
         }
         // Return as is if we can't extract student info
-        return req;
+        return {
+          ...req,
+          requiredDate
+        };
       });
       
       console.log('Processed requests:', requests);
@@ -134,56 +141,50 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="admin-dashboard p-3">
-      <h2 className="mb-4">Admin Dashboard</h2>
-      
-      {/* Stats Cards */}
-      <Row className="mb-4">
-        <Col md={3}>
-          <Card className="text-center mb-3">
-            <Card.Body>
-              <h3>{stats.total}</h3>
-              <Card.Text>Total Requests</Card.Text>
-            </Card.Body>
-          </Card>
-        </Col>
-        <Col md={3}>
-          <Card className="text-center mb-3 bg-warning bg-opacity-25">
-            <Card.Body>
-              <h3>{stats.pending}</h3>
-              <Card.Text>Pending</Card.Text>
-            </Card.Body>
-          </Card>
-        </Col>
-        <Col md={3}>
-          <Card className="text-center mb-3 bg-success bg-opacity-25">
-            <Card.Body>
-              <h3>{stats.completed}</h3>
-              <Card.Text>Completed</Card.Text>
-            </Card.Body>
-          </Card>
-        </Col>
-        <Col md={3}>
-          <Card className="text-center mb-3 bg-danger bg-opacity-25">
-            <Card.Body>
-              <h3>{stats.rejected}</h3>
-              <Card.Text>Rejected</Card.Text>
-            </Card.Body>
-          </Card>
-        </Col>
-      </Row>
+    <div className="page admin-dashboard">
+      <div className="page-header">
+        <div>
+          <div className="page-title">Admin Portal</div>
+          <div className="page-subtitle">
+            Overview of requests, distribution, and quick actions.
+          </div>
+        </div>
+        <Link to="/admin/requests" className="btn btn-brand">
+          <i className="bi bi-file-earmark-text me-2" /> Manage Requests
+        </Link>
+      </div>
 
-      {/* Pending Requests Table */}
-      <Card className="mb-4">
-        <Card.Header className="bg-primary text-white">
-          <h5 className="mb-0">Pending Requests</h5>
-        </Card.Header>
-        <Card.Body>
+      {/* Stats */}
+      <div className="kpi-grid mb-4 fade-in-up">
+        <div className="kpi-card glass">
+          <div className="kpi-label">Total Requests</div>
+          <div className="kpi-value">{stats.total}</div>
+        </div>
+        <div className="kpi-card glass">
+          <div className="kpi-label">Pending</div>
+          <div className="kpi-value" style={{ color: '#f59e0b' }}>{stats.pending}</div>
+        </div>
+        <div className="kpi-card glass">
+          <div className="kpi-label">Completed</div>
+          <div className="kpi-value" style={{ color: '#22c55e' }}>{stats.completed}</div>
+        </div>
+        <div className="kpi-card glass">
+          <div className="kpi-label">Rejected</div>
+          <div className="kpi-value" style={{ color: '#ef4444' }}>{stats.rejected}</div>
+        </div>
+      </div>
+
+      {/* Pending Requests */}
+      <div className="glass table-wrap mb-4 fade-in-up">
+        <div className="d-flex justify-content-between align-items-center p-3" style={{ borderBottom: '1px solid rgba(255,255,255,0.10)' }}>
+          <div style={{ fontWeight: 800 }}>Pending Requests</div>
+          <Link to="/admin/requests" className="btn btn-sm btn-brand">View All</Link>
+        </div>
+        <div className="p-3">
           <div className="table-responsive">
-            <table className="table table-hover">
+            <table className="table table-hover align-middle table-glass mb-0">
               <thead>
                 <tr>
-                  <th>ID</th>
                   <th>Student</th>
                   <th>Document Type</th>
                   <th>Date Requested</th>
@@ -196,98 +197,78 @@ const Dashboard = () => {
                 {pendingRequests.length > 0 ? (
                   pendingRequests.map((request) => (
                     <tr key={request._id}>
-                      <td>{request.studentId}</td>
                       <td>
-                        <div>{request.studentName}</div>
+                        <div className="fw-medium">{request.studentName}</div>
                         <small className="text-muted">{request.studentEmail}</small>
                       </td>
                       <td>{request.documentType}</td>
                       <td>{new Date(request.createdAt).toLocaleDateString()}</td>
-                      <td>{new Date(request.requiredDate).toLocaleDateString()}</td>
+                      <td>{request.requiredDate ? new Date(request.requiredDate).toLocaleDateString() : '—'}</td>
                       <td>
                         <span className={`badge ${getStatusBadgeClass(request.status)}`}>
                           {request.status}
                         </span>
                       </td>
                       <td>
-                        <Link to={`/admin/requests/${request._id}`} className="btn btn-sm btn-primary me-2">
-                          View
-                        </Link>
-                        <Button variant="success" size="sm" className="me-2">
-                          Approve
-                        </Button>
-                        <Button variant="danger" size="sm">
-                          Reject
-                        </Button>
+                        <Link to={`/admin/requests`} className="btn btn-sm btn-soft me-2">View</Link>
+                        <Button variant="success" size="sm" className="me-2">Approve</Button>
+                        <Button variant="danger" size="sm">Reject</Button>
                       </td>
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="7" className="text-center">
-                      No pending requests found.
+                    <td colSpan="6" className="text-center text-muted py-4">
+                      No pending requests.
                     </td>
                   </tr>
                 )}
               </tbody>
             </table>
           </div>
-          <div className="text-end">
-            <Link to="/admin/requests" className="btn btn-outline-primary">
-              View All Requests
-            </Link>
-          </div>
-        </Card.Body>
-      </Card>
+        </div>
+      </div>
 
-      {/* Document Distribution */}
-      <Row>
+      {/* Distribution + Quick Actions */}
+      <Row className="g-3">
         <Col md={6}>
-          <Card>
-            <Card.Header className="bg-primary text-white">
-              <h5 className="mb-0">Document Type Distribution</h5>
-            </Card.Header>
-            <Card.Body>
-              <div className="table-responsive">
-                <table className="table">
-                  <thead>
-                    <tr>
-                      <th>Document Type</th>
-                      <th>Count</th>
+          <div className="glass p-4 fade-in-up">
+            <div className="mb-3" style={{ fontWeight: 850, fontSize: 16 }}>Document Type Distribution</div>
+            <div className="table-responsive">
+              <table className="table table-glass mb-0">
+                <thead>
+                  <tr>
+                    <th>Document Type</th>
+                    <th>Count</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {Object.entries(documentDistribution).map(([type, count], index) => (
+                    <tr key={index}>
+                      <td>{type}</td>
+                      <td>{count}</td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {Object.entries(documentDistribution).map(([type, count], index) => (
-                      <tr key={index}>
-                        <td>{type}</td>
-                        <td>{count}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </Card.Body>
-          </Card>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </Col>
         <Col md={6}>
-          <Card>
-            <Card.Header className="bg-primary text-white">
-              <h5 className="mb-0">Quick Actions</h5>
-            </Card.Header>
-            <Card.Body>
-              <div className="d-grid gap-2">
-                <Link to="/admin/requests" className="btn btn-outline-primary">
-                  Manage All Requests
-                </Link>
-                <Link to="/admin/users" className="btn btn-outline-secondary">
-                  Manage Users
-                </Link>
-                <Link to="/admin/documents" className="btn btn-outline-info">
-                  Manage Document Types
-                </Link>
-              </div>
-            </Card.Body>
-          </Card>
+          <div className="glass p-4 fade-in-up">
+            <div className="mb-3" style={{ fontWeight: 850, fontSize: 16 }}>Quick Actions</div>
+            <div className="d-grid gap-2">
+              <Link to="/admin/requests" className="btn btn-soft text-start">
+                <i className="bi bi-file-earmark-text me-2" /> Manage All Requests
+              </Link>
+              <Link to="/admin/users" className="btn btn-soft text-start">
+                <i className="bi bi-people me-2" /> Manage Users
+              </Link>
+              <Link to="/admin/document-types" className="btn btn-soft text-start">
+                <i className="bi bi-folder2-open me-2" /> Manage Document Types
+              </Link>
+            </div>
+          </div>
         </Col>
       </Row>
     </div>

@@ -244,14 +244,20 @@ const NewRequest = () => {
   }
 
   return (
-    <div className="new-request">
-      <h2 className="mb-4">Request New Document</h2>
+    <div className="page new-request">
+      <div className="page-header">
+        <div>
+          <div className="page-title">Request a Document</div>
+          <div className="page-subtitle">
+            Choose a document type and submit the required details.
+          </div>
+        </div>
+      </div>
       
       {error && <Alert variant="danger">{error}</Alert>}
       
-      <Card className="shadow-sm mb-4">
-        <Card.Body>
-          <h5 className="card-title mb-4">Select Document Type</h5>
+      <div className="glass p-4 mb-4 fade-in-up">
+        <h5 className="mb-3" style={{ fontWeight: 850 }}>Select Document Type</h5>
           
           <select
             className="form-select mb-4"
@@ -280,7 +286,7 @@ const NewRequest = () => {
           
           {selectedDocument && !eligibilityError && (
             <div className="mt-4">
-              <h5 className="card-title mb-3">Request Form</h5>
+              <h5 className="mb-3" style={{ fontWeight: 850 }}>Request Form</h5>
               
               <Formik
                 initialValues={generateInitialValues()}
@@ -399,15 +405,16 @@ const NewRequest = () => {
                     
                     <div className="mt-3">
                       <Button
-                        variant="primary"
                         type="submit"
+                        className="btn-brand"
                         disabled={isSubmitting || !!eligibilityError}
                       >
                         {isSubmitting ? 'Submitting...' : 'Submit Request'}
                       </Button>
                       <Button
-                        variant="outline-secondary"
+                        variant="outline-light"
                         className="ms-2"
+                        className="btn-soft ms-2"
                         onClick={() => navigate('/student/dashboard')}
                       >
                         Cancel
@@ -418,8 +425,7 @@ const NewRequest = () => {
               </Formik>
             </div>
           )}
-        </Card.Body>
-      </Card>
+      </div>
     </div>
   );
 };

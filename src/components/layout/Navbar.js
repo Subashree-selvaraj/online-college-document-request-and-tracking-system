@@ -13,18 +13,21 @@ const Navbar = () => {
   };
 
   return (
-    <BootstrapNavbar bg="primary" variant="dark" expand="lg">
+    <BootstrapNavbar expand="lg" className="topbar">
       <Container>
         <BootstrapNavbar.Brand as={Link} to="/">
-          College Document Portal
+          <span className="brand-pill">
+            <span className="brand-dot" aria-hidden="true" />
+            <span>CampusDoc</span>
+          </span>
         </BootstrapNavbar.Brand>
         <BootstrapNavbar.Toggle aria-controls="basic-navbar-nav" />
         <BootstrapNavbar.Collapse id="basic-navbar-nav">
           <Nav className="ms-auto">
             {user ? (
               <>
-                <Nav.Link as="span" className="text-light">
-                  Welcome, {user.name}
+                <Nav.Link as="span" className="text-light" style={{ opacity: 0.9 }}>
+                  {user.role === 'admin' ? 'Admin' : 'Student'} • {user.name}
                 </Nav.Link>
                 <Button
                   variant="outline-light"
@@ -37,7 +40,7 @@ const Navbar = () => {
               </>
             ) : (
               <>
-                <Nav.Link as={Link} to="/login">
+                <Nav.Link as={Link} to="/login" className="fw-semibold" style={{ color: '#fff' }}>
                   Login
                 </Nav.Link>
               </>

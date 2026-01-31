@@ -133,10 +133,15 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="student-dashboard">
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <h1>Student Dashboard</h1>
-        <Link to="/student/new-request" className="btn btn-primary">
+    <div className="page student-dashboard">
+      <div className="page-header">
+        <div>
+          <div className="page-title">Student Portal</div>
+          <div className="page-subtitle">
+            Track your document requests, status, and downloads.
+          </div>
+        </div>
+        <Link to="/student/new-request" className="btn btn-brand">
           <i className="bi bi-plus-circle me-2"></i> New Request
         </Link>
       </div>
@@ -158,92 +163,68 @@ const Dashboard = () => {
       ) : (
         <div className="dashboard-content">
           {/* Welcome Section */}
-          <div className="card mb-4 border-0 shadow-sm">
-            <div className="card-body">
-              <h2 className="card-title">Welcome, {user?.name || 'Student'}!</h2>
-              <p className="card-text text-muted">
-                Department: {user?.department || 'Computer Science'} | 
-                Semester: {user?.semester || '6'} | 
-                Dues Status: <span className="text-success">Cleared</span>
-              </p>
+          <div className="glass p-4 mb-4 fade-in-up">
+            <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
+              <div>
+                <div style={{ fontSize: 22, fontWeight: 850, letterSpacing: '-0.02em' }}>
+                  Welcome, {user?.name || 'Student'}
+                </div>
+                <div style={{ color: 'rgba(255,255,255,0.70)' }}>
+                  Department: {user?.department || 'Computer Science'} • Semester: {user?.semester || '6'}
+                </div>
+              </div>
+              <div className="chip">
+                <i className="bi bi-shield-check" />
+                Dues: <span style={{ color: '#22c55e', fontWeight: 750 }}>Cleared</span>
+              </div>
             </div>
           </div>
           
           {/* Stats Section */}
-          <div className="row mb-4 g-3">
-            <div className="col-md-3">
-              <div className="card h-100 border-0 shadow-sm">
-                <div className="card-body text-center">
-                  <h5 className="card-title text-muted">Total Requests</h5>
-                  <p className="card-text display-4 fw-bold">{stats.total}</p>
-                </div>
-              </div>
+          <div className="kpi-grid mb-4 fade-in-up">
+            <div className="kpi-card glass">
+              <div className="kpi-label">Total Requests</div>
+              <div className="kpi-value">{stats.total}</div>
             </div>
-            <div className="col-md-9">
-              <div className="card h-100 border-0 shadow-sm">
-                <div className="card-body">
-                  <h5 className="card-title text-muted mb-4">Request Status</h5>
-                  <div className="row text-center">
-                    <div className="col-md-3">
-                      <div className="p-3 rounded mb-2" style={{backgroundColor: '#fff3cd'}}>
-                        <h3 className="text-warning mb-0">{stats.pending}</h3>
-                      </div>
-                      <div className="small fw-bold">Pending</div>
-                    </div>
-                    <div className="col-md-3">
-                      <div className="p-3 rounded mb-2" style={{backgroundColor: '#cff4fc'}}>
-                        <h3 className="text-info mb-0">{stats.approved}</h3>
-                      </div>
-                      <div className="small fw-bold">Approved</div>
-                    </div>
-                    <div className="col-md-3">
-                      <div className="p-3 rounded mb-2" style={{backgroundColor: '#d1e7dd'}}>
-                        <h3 className="text-success mb-0">{stats.completed}</h3>
-                      </div>
-                      <div className="small fw-bold">Completed</div>
-                    </div>
-                    <div className="col-md-3">
-                      <div className="p-3 rounded mb-2" style={{backgroundColor: '#f8d7da'}}>
-                        <h3 className="text-danger mb-0">{stats.rejected}</h3>
-                      </div>
-                      <div className="small fw-bold">Rejected</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+            <div className="kpi-card glass">
+              <div className="kpi-label">Pending</div>
+              <div className="kpi-value" style={{ color: '#f59e0b' }}>{stats.pending}</div>
+            </div>
+            <div className="kpi-card glass">
+              <div className="kpi-label">Approved</div>
+              <div className="kpi-value" style={{ color: '#22d3ee' }}>{stats.approved}</div>
+            </div>
+            <div className="kpi-card glass">
+              <div className="kpi-label">Completed</div>
+              <div className="kpi-value" style={{ color: '#22c55e' }}>{stats.completed}</div>
             </div>
           </div>
           
           {/* Recent Requests Section */}
-          <div className="card border-0 shadow-sm">
-            <div className="card-header bg-white d-flex justify-content-between align-items-center py-3">
-              <h5 className="mb-0">Recent Requests</h5>
-              <div>
-                <select className="form-select form-select-sm" defaultValue="all">
-                  <option value="all">All Requests</option>
-                  <option value="pending">Pending</option>
-                  <option value="approved">Approved</option>
-                  <option value="completed">Completed</option>
-                  <option value="rejected">Rejected</option>
-                </select>
+          <div className="glass table-wrap fade-in-up">
+            <div className="d-flex justify-content-between align-items-center p-3" style={{ borderBottom: '1px solid rgba(255,255,255,0.10)' }}>
+              <div style={{ fontWeight: 800 }}>Recent Requests</div>
+              <div className="chip">
+                <i className="bi bi-clock-history" />
+                Live updates every 30s
               </div>
             </div>
-            <div className="card-body">
+            <div className="p-3">
               {recentRequests.length === 0 ? (
                 <div className="text-center p-5">
                   <div className="mb-4">
                     <i className="bi bi-file-earmark-text" style={{fontSize: '3rem'}}></i>
                   </div>
                   <h5>No requests found</h5>
-                  <p className="text-muted">Create your first document request!</p>
-                  <Link to="/student/new-request" className="btn btn-primary">
+                  <p className="text-muted">Create your first document request.</p>
+                  <Link to="/student/new-request" className="btn btn-brand">
                     New Request
                   </Link>
                 </div>
               ) : (
                 <div className="table-responsive">
-                  <table className="table table-hover align-middle">
-                    <thead className="table-light">
+                  <table className="table table-hover align-middle table-glass mb-0">
+                    <thead>
                       <tr>
                         <th>Document Type</th>
                         <th>Reason</th>
@@ -266,14 +247,14 @@ const Dashboard = () => {
                           <td>
                             <Link 
                               to={`/student/requests/${request._id}`} 
-                              className="btn btn-sm btn-outline-primary me-2"
+                              className="btn btn-sm btn-soft me-2"
                             >
                               <i className="bi bi-eye me-1"></i> View
                             </Link>
                             {request.status === 'Completed' && request.issuedDocLink && (
                               <a 
                                 href={request.issuedDocLink} 
-                                className="btn btn-sm btn-success"
+                                className="btn btn-sm btn-brand"
                                 target="_blank"
                                 rel="noopener noreferrer"
                               >

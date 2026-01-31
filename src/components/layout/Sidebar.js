@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 
 const Sidebar = () => {
-  const { user, isAdmin, isStudent } = useAuth();
+  const { user } = useAuth();
   const location = useLocation();
 
   // If user is not logged in, don't render sidebar
@@ -19,10 +19,12 @@ const Sidebar = () => {
   const isUserAdmin = userRole === 'admin' || location.pathname.startsWith('/admin');
 
   return (
-    <div className="bg-light sidebar p-3" style={{ minHeight: 'calc(100vh - 56px)' }}>
+    <div className="sidepanel glass">
       <div className="d-flex flex-column">
-        <div className="sidebar-header mb-4">
-          <h5>Navigation</h5>
+        <div className="sidebar-header mb-3">
+          <div className="small text-uppercase" style={{ color: 'rgba(255,255,255,0.55)', letterSpacing: '0.12em' }}>
+            Navigation
+          </div>
         </div>
 
         <ul className="nav nav-pills flex-column mb-auto">
@@ -89,11 +91,11 @@ const Sidebar = () => {
               </li>
               <li className="nav-item">
                 <Link
-                  to="/admin/manage-students"
-                  className={`nav-link ${isActive('/admin/manage-students')}`}
+                  to="/admin/users"
+                  className={`nav-link ${isActive('/admin/users')}`}
                 >
                   <i className="bi bi-people me-2"></i>
-                  Manage Students
+                  Manage Users
                 </Link>
               </li>
             </>

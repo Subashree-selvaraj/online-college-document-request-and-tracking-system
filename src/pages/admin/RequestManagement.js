@@ -1,8 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Card, Table, Badge, Button, Form, Modal, Row, Col, Alert } from 'react-bootstrap';
 import { useAuth } from '../../context/AuthContext';
 import { requestsAPI } from '../../api';
+import { userAPI } from '../../api';
 import emailService from '../../utils/emailService';
+import axios from 'axios';
 
 const RequestManagement = () => {
   const { user } = useAuth();
@@ -17,40 +19,63 @@ const RequestManagement = () => {
   const [documentLink, setDocumentLink] = useState('');
   const [file, setFile] = useState(null);
 
-  useEffect(() => {
-    const fetchRequests = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        
-        // Fetch real data from the API
-        const response = await requestsAPI.getAllRequests();
-        let fetchedRequests = response.data;
-        
-        // Process requests to ensure we have student information
-        fetchedRequests = fetchedRequests.map(req => {
-          // If the student data is nested in a student property (from API)
-          if (req.student) {
-            return {
-              ...req,
-              studentId: {
-                _id: req.student._id,
-                name: req.student.name,
-                email: req.student.email,
-                department: req.student.department || 'Not specified',
-                semester: req.student.semester || 0,
-                duesCleared: req.student.duesCleared || false
+  const fetchRequests = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      // Fetch real data from the API
+      const response = await requestsAPI.getAllRequests();
+      let fetchedRequests = response.data;
+      
+      // Process requests to ensure we have student information
+      const processedRequests = [];
+      
+      for (const req of fetchedRequests) {
+        // If the student data is nested in a student property (from API)
+        if (req.student) {
+          processedRequests.push({
+            ...req,
+            studentId: {
+              _id: req.student._id,
+              name: req.student.name,
+              email: req.student.email,
+              department: req.student.department || 'Not specified',
+              semester: req.student.semester || 0,
+              duesCleared: req.student.duesCleared || false
+            }
+          });
+        }
+        // If the studentId is already an object with user details
+        else if (req.studentId && typeof req.studentId === 'object') {
+          // Already in the correct format
+          processedRequests.push(req);
+        }
+        // If studentId is just an ID, fetch the student data
+        else {
+          try {
+            // Try to fetch student data if we have an ID
+            if (req.studentId) {
+              const studentResponse = await userAPI.getStudentById(req.studentId);
+              if (studentResponse && studentResponse.data) {
+                processedRequests.push({
+                  ...req,
+                  studentId: {
+                    _id: req.studentId,
+                    name: studentResponse.data.name,
+                    email: studentResponse.data.email,
+                    department: studentResponse.data.department || 'Not specified',
+                    semester: studentResponse.data.semester || 0,
+                    duesCleared: studentResponse.data.duesCleared || false
+                  }
+                });
               }
-            };
-          }
-          // If the studentId is already an object with user details
-          else if (req.studentId && typeof req.studentId === 'object') {
-            // Already in the correct format
-            return req;
-          }
-          // If studentId is just an ID, create a placeholder
-          else {
-            return {
+            }
+          } catch (studentErr) {
+            console.error('Error fetching student data:', studentErr);
+            
+            // Fallback if fetch fails
+            processedRequests.push({
               ...req,
               studentId: {
                 _id: req.studentId,
@@ -60,22 +85,24 @@ const RequestManagement = () => {
                 semester: 0,
                 duesCleared: false
               }
-            };
+            });
           }
-        });
-        
-        console.log('Fetched requests:', fetchedRequests);
-        setRequests(fetchedRequests);
-      } catch (err) {
-        console.error('Error fetching requests:', err);
-        setError('Failed to load requests. Please try again.');
-      } finally {
-        setLoading(false);
+        }
       }
-    };
-
-    fetchRequests();
+      
+      console.log('Fetched requests:', processedRequests);
+      setRequests(processedRequests);
+    } catch (err) {
+      console.error('Error fetching requests:', err);
+      setError('Failed to load requests. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchRequests();
+  }, [fetchRequests]);
 
   const getStatusBadgeVariant = (status) => {
     switch (status) {
@@ -126,6 +153,8 @@ const RequestManagement = () => {
     try {
       if (!selectedRequest || !actionType) return;
 
+      setError(null);
+
       let updatedRequest = { ...selectedRequest };
       const studentEmail = selectedRequest.studentId.email;
       const studentName = selectedRequest.studentId.name;
@@ -137,13 +166,19 @@ const RequestManagement = () => {
           updatedRequest.remarks = remarks;
           
           // Call the API to update request status
-          await requestsAPI.updateRequestStatus(selectedRequest._id, {
+          {
+            const response = await requestsAPI.updateRequestStatus(selectedRequest._id, {
             status: 'Approved',
             remarks: remarks
           });
+            if (response && response.data) {
+              updatedRequest = response.data;
+            }
+          }
           
           // Send email notification
           try {
+            // Send status update email
             await emailService.sendStatusUpdateEmail(
               studentEmail,
               studentName,
@@ -151,6 +186,32 @@ const RequestManagement = () => {
               'Approved',
               remarks
             );
+            
+            // Also send a test-like email notification as requested
+            const testEmailSubject = `Document Request Approved: ${documentType}`;
+            const testEmailBody = `
+              Dear ${studentName},
+              
+              Great news! Your request for ${documentType} has been APPROVED.
+              
+              ${remarks ? `Admin remarks: ${remarks}` : ''}
+              
+              You will be notified again when your document is ready for download.
+              
+              Thank you for using our Document Request System.
+              
+              Regards,
+              College Document Request System
+            `;
+            
+            // Send the additional notification email
+            await axios.post('/api/email/send', {
+              to: studentEmail,
+              subject: testEmailSubject,
+              body: testEmailBody
+            });
+            
+            console.log('Approval notification emails sent successfully');
           } catch (emailErr) {
             console.error('Error sending email notification:', emailErr);
             // Continue with the process even if email fails
@@ -162,10 +223,15 @@ const RequestManagement = () => {
           updatedRequest.remarks = remarks;
           
           // Call the API to update request status
-          await requestsAPI.updateRequestStatus(selectedRequest._id, {
+          {
+            const response = await requestsAPI.updateRequestStatus(selectedRequest._id, {
             status: 'Rejected',
             remarks: remarks
           });
+            if (response && response.data) {
+              updatedRequest = response.data;
+            }
+          }
           
           // Send email notification
           try {
@@ -183,34 +249,46 @@ const RequestManagement = () => {
           break;
           
         case 'upload':
-          updatedRequest.status = 'Completed';
-          updatedRequest.remarks = remarks;
-          updatedRequest.issuedDocLink = documentLink;
-          
           // Upload document or document link
           if (file) {
             const formData = new FormData();
             formData.append('document', file);
             formData.append('remarks', remarks);
-            
-            await requestsAPI.uploadDocument(selectedRequest._id, formData);
+            formData.append('status', 'Completed');
+
+            const response = await requestsAPI.uploadDocument(selectedRequest._id, formData);
+            if (response && response.data) {
+              updatedRequest = response.data;
+            }
           } else if (documentLink) {
             // If only a link is provided
-            await requestsAPI.updateRequestStatus(selectedRequest._id, {
-              status: 'Completed',
-              remarks: remarks,
-              issuedDocLink: documentLink
+            const response = await requestsAPI.updateDocumentLink(selectedRequest._id, {
+              documentLink,
+              remarks
             });
+            if (response && response.data) {
+              updatedRequest = response.data.request || response.data;
+            }
           }
           
-          // Send document ready email notification
+          // Send document ready email notification using backend API
           try {
-            await emailService.sendDocumentReadyEmail(
-              studentEmail,
-              studentName,
-              documentType,
-              documentLink || 'Available in your student dashboard'
-            );
+            // Use the backend email API endpoint instead of the frontend service
+            await axios.post('http://localhost:5000/api/email/send', {
+              to: studentEmail,
+              subject: `Your ${documentType} is Ready for Download`,
+              body: `
+                Dear ${studentName},
+                
+                Your requested document (${documentType}) is now ready for download.
+                
+                You can access it by logging into your student dashboard.
+                
+                Regards,
+                College Document Request System
+              `
+            });
+            console.log('Email notification sent successfully');
           } catch (emailErr) {
             console.error('Error sending email notification:', emailErr);
             // Continue with the process even if email fails
@@ -222,9 +300,12 @@ const RequestManagement = () => {
       }
 
       // Update the requests state with the updated request
-      setRequests(requests.map(req => 
-        req._id === updatedRequest._id ? updatedRequest : req
+      setRequests(prev => prev.map(req => 
+        req._id === updatedRequest._id ? { ...req, ...updatedRequest } : req
       ));
+
+      // Refresh from API to ensure we have the latest data
+      await fetchRequests();
 
       // Close the modal
       handleModalClose();
@@ -240,27 +321,26 @@ const RequestManagement = () => {
   const renderActionButtons = (request) => {
     return (
       <>
-        <Button 
-          variant="outline-info" 
-          size="sm" 
-          className="me-2"
+        <Button
+          variant="outline-light"
+          size="sm"
+          className="btn-soft me-2"
           onClick={() => handleAction(request, 'view')}
         >
-          View Details
+          View
         </Button>
-        
         {request.status === 'Pending' && (
           <>
-            <Button 
-              variant="outline-success" 
-              size="sm" 
+            <Button
+              variant="success"
+              size="sm"
               className="me-2"
               onClick={() => handleAction(request, 'approve')}
             >
               Approve
             </Button>
-            <Button 
-              variant="outline-danger" 
+            <Button
+              variant="danger"
               size="sm"
               onClick={() => handleAction(request, 'reject')}
             >
@@ -268,33 +348,35 @@ const RequestManagement = () => {
             </Button>
           </>
         )}
-        
         {request.status === 'Approved' && (
-          <Button 
-            variant="outline-primary" 
+          <Button
+            variant="primary"
             size="sm"
+            className="btn-brand"
             onClick={() => handleAction(request, 'upload')}
           >
-            Upload Document
+            Upload
           </Button>
         )}
-        
         {request.status === 'Completed' && request.issuedDocLink && (
-          <Button 
-            variant="outline-secondary" 
+          <Button
+            variant="outline-light"
             size="sm"
-            href={request.issuedDocLink} 
-            target="_blank" 
-            rel="noopener noreferrer"
+            className="btn-soft"
+            onClick={(e) => {
+              e.preventDefault();
+              const downloadUrl = requestsAPI.downloadDocument(request._id);
+              window.open(downloadUrl, '_blank', 'noopener,noreferrer');
+            }}
           >
-            View Document
+            View Doc
           </Button>
         )}
-        
         {request.status === 'Rejected' && (
-          <Button 
-            variant="outline-info" 
+          <Button
+            variant="outline-light"
             size="sm"
+            className="btn-soft"
             onClick={() => handleAction(request, 'approve')}
           >
             Reconsider
@@ -340,7 +422,11 @@ const RequestManagement = () => {
                   {selectedRequest.issuedDocLink && (
                     <p>
                       <strong>Document Link:</strong>{' '}
-                      <a href={selectedRequest.issuedDocLink} target="_blank" rel="noopener noreferrer">
+                      <a 
+                        href={requestsAPI.downloadDocument(selectedRequest._id)} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                      >
                         View Document
                       </a>
                     </p>
@@ -467,10 +553,10 @@ const RequestManagement = () => {
                 <Form.Control 
                   type="file" 
                   onChange={handleFileChange}
-                  accept=".pdf,.doc,.docx"
+                  accept=".pdf"
                 />
                 <Form.Text className="text-muted">
-                  Accepted formats: PDF, DOC, DOCX
+                  Accepted format: PDF (.pdf)
                 </Form.Text>
               </Form.Group>
               
@@ -515,35 +601,50 @@ const RequestManagement = () => {
   };
 
   if (loading) {
-    return <div className="text-center p-5">Loading requests...</div>;
+    return (
+      <div className="page">
+        <div className="text-center p-5">
+          <div className="spinner-border text-light" role="status" />
+          <p className="mt-2 text-muted">Loading requests...</p>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div className="request-management">
-      <h2 className="mb-4">Document Request Management</h2>
-      
-      {error && <Alert variant="danger">{error}</Alert>}
-      
-      <Card className="shadow-sm mb-4">
-        <Card.Body>
-          <div className="d-flex justify-content-between align-items-center mb-4">
-            <h5 className="card-title mb-0">All Requests</h5>
-            <Form.Select 
-              style={{ width: 'auto' }} 
-              value={filterStatus}
-              onChange={handleFilterChange}
-            >
-              <option value="all">All Statuses</option>
-              <option value="Pending">Pending</option>
-              <option value="Approved">Approved</option>
-              <option value="Completed">Completed</option>
-              <option value="Rejected">Rejected</option>
-            </Form.Select>
+    <div className="page request-management">
+      <div className="page-header">
+        <div>
+          <div className="page-title">Document Request Management</div>
+          <div className="page-subtitle">
+            View, approve, reject, or complete student requests.
           </div>
-          
+        </div>
+        <Form.Select
+          className="form-select"
+          style={{ width: 'auto', minWidth: 160 }}
+          value={filterStatus}
+          onChange={handleFilterChange}
+        >
+          <option value="all">All Statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Approved">Approved</option>
+          <option value="Completed">Completed</option>
+          <option value="Rejected">Rejected</option>
+        </Form.Select>
+      </div>
+
+      {error && <Alert variant="danger">{error}</Alert>}
+
+      <div className="glass table-wrap fade-in-up">
+        <div className="d-flex justify-content-between align-items-center p-3" style={{ borderBottom: '1px solid rgba(255,255,255,0.10)' }}>
+          <div style={{ fontWeight: 800 }}>All Requests</div>
+          <span className="chip">Filter: {filterStatus === 'all' ? 'All' : filterStatus}</span>
+        </div>
+        <div className="p-3">
           {filteredRequests.length > 0 ? (
             <div className="table-responsive">
-              <Table hover>
+              <Table hover className="table-glass align-middle mb-0">
                 <thead>
                   <tr>
                     <th>Student</th>
@@ -557,7 +658,7 @@ const RequestManagement = () => {
                   {filteredRequests.map((request) => (
                     <tr key={request._id}>
                       <td>
-                        <div>{request.studentId.name}</div>
+                        <div className="fw-medium">{request.studentId.name}</div>
                         <small className="text-muted">{request.studentId.email}</small>
                       </td>
                       <td>{request.documentType}</td>
@@ -576,15 +677,15 @@ const RequestManagement = () => {
               </Table>
             </div>
           ) : (
-            <div className="text-center p-3">
-              <p>No requests found with the selected filter.</p>
+            <div className="text-center py-5 text-muted">
+              <i className="bi bi-inbox fs-1" />
+              <p className="mt-2">No requests found for the selected filter.</p>
             </div>
           )}
-        </Card.Body>
-      </Card>
-      
-      {/* Action Modal */}
-      <Modal show={showModal} onHide={handleModalClose} centered>
+        </div>
+      </div>
+
+      <Modal show={showModal} onHide={handleModalClose} centered className="modal-dark">
         {renderModalContent()}
       </Modal>
     </div>

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Formik, Form, Field, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
 import { useAuth } from '../../context/AuthContext';
-import { Container, Row, Col, Card, Button, Alert, ToggleButton, ButtonGroup } from 'react-bootstrap';
+import { Button, Alert } from 'react-bootstrap';
 
 // Validation schema
 const LoginSchema = Yup.object().shape({
@@ -73,103 +73,89 @@ const Login = () => {
   };
 
   return (
-    <Container className="mt-5">
-      <Row className="justify-content-center">
-        <Col md={6}>
-          <Card className="shadow-sm">
-            <Card.Body className="p-4">
-              <h2 className="text-center mb-4">Login</h2>
-              
-              <div className="d-flex justify-content-center mb-4">
-                <ButtonGroup>
-                  <ToggleButton
-                    id="toggle-student"
-                    type="radio"
-                    variant={selectedRole === 'student' ? 'primary' : 'outline-primary'}
-                    name="radio"
-                    value="student"
-                    checked={selectedRole === 'student'}
-                    onChange={(e) => setSelectedRole(e.currentTarget.value)}
-                  >
-                    Student
-                  </ToggleButton>
-                  <ToggleButton
-                    id="toggle-admin"
-                    type="radio"
-                    variant={selectedRole === 'admin' ? 'primary' : 'outline-primary'}
-                    name="radio"
-                    value="admin"
-                    checked={selectedRole === 'admin'}
-                    onChange={(e) => setSelectedRole(e.currentTarget.value)}
-                  >
-                    Admin
-                  </ToggleButton>
-                </ButtonGroup>
-              </div>
-              
-              {loginError && (
-                <Alert variant="danger">{loginError}</Alert>
-              )}
-              
-              <Formik
-                initialValues={{ email: '', password: '' }}
-                validationSchema={LoginSchema}
-                onSubmit={handleSubmit}
-              >
-                {({ isSubmitting }) => (
-                  <Form>
-                    <div className="mb-3">
-                      <label htmlFor="email" className="form-label">Email</label>
-                      <Field
-                        type="email"
-                        name="email"
-                        className="form-control"
-                        placeholder="Enter your email"
-                      />
-                      <ErrorMessage
-                        name="email"
-                        component="div"
-                        className="text-danger mt-1"
-                      />
-                    </div>
+    <div className="auth-page">
+      <div
+        className="auth-bg"
+        style={{ backgroundImage: `url(${process.env.PUBLIC_URL}/kg_bg.PNG)` }}
+      />
+      <div className="auth-orbs" aria-hidden="true">
+        <div className="orb orb-a" />
+        <div className="orb orb-b" />
+        <div className="orb orb-c" />
+      </div>
 
-                    <div className="mb-3">
-                      <label htmlFor="password" className="form-label">Password</label>
-                      <Field
-                        type="password"
-                        name="password"
-                        className="form-control"
-                        placeholder="Enter your password"
-                      />
-                      <ErrorMessage
-                        name="password"
-                        component="div"
-                        className="text-danger mt-1"
-                      />
-                    </div>
+      <div className="login-card fade-in-up">
+        <div className="login-card-inner">
+          <h1 className="login-logo">CampusDoc</h1>
+          <p className="login-tagline">Sign in to your account</p>
 
-                    <Button
-                      variant="primary"
-                      type="submit"
-                      className="w-100 mt-3"
-                      disabled={isSubmitting}
-                    >
-                      {isSubmitting ? 'Logging in...' : 'Login'}
-                    </Button>
-                  </Form>
-                )}
-              </Formik>
-              
-              <div className="text-center mt-3">
-                <p>
-                  Please contact the administrator if you don't have an account
-                </p>
-              </div>
-            </Card.Body>
-          </Card>
-        </Col>
-      </Row>
-    </Container>
+          <div className="login-role" role="tablist" aria-label="Login as">
+            <button
+              type="button"
+              className={`login-role-btn ${selectedRole === 'student' ? 'active' : ''}`}
+              onClick={() => setSelectedRole('student')}
+            >
+              Student
+            </button>
+            <button
+              type="button"
+              className={`login-role-btn ${selectedRole === 'admin' ? 'active' : ''}`}
+              onClick={() => setSelectedRole('admin')}
+            >
+              Admin
+            </button>
+          </div>
+
+          {loginError && (
+            <Alert variant="danger" className="login-alert">{loginError}</Alert>
+          )}
+
+          <Formik
+            initialValues={{ email: '', password: '' }}
+            validationSchema={LoginSchema}
+            onSubmit={handleSubmit}
+          >
+            {({ isSubmitting }) => (
+              <Form className="login-form">
+                <div className="mb-3">
+                  <label htmlFor="login-email" className="form-label">Email</label>
+                  <Field
+                    id="login-email"
+                    type="email"
+                    name="email"
+                    className="form-control"
+                    placeholder="Enter your email"
+                    autoComplete="username"
+                  />
+                  <ErrorMessage name="email" component="div" className="text-danger small mt-1" />
+                </div>
+                <div className="mb-3">
+                  <label htmlFor="login-password" className="form-label">Password</label>
+                  <Field
+                    id="login-password"
+                    type="password"
+                    name="password"
+                    className="form-control"
+                    placeholder="Enter your password"
+                    autoComplete="current-password"
+                  />
+                  <ErrorMessage name="password" component="div" className="text-danger small mt-1" />
+                </div>
+                <Button
+                  type="submit"
+                  className="btn btn-primary w-100 login-submit"
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? 'Signing in...' : 'Sign in'}
+                </Button>
+              </Form>
+            )}
+          </Formik>
+
+          <p className="login-help">Need access? Contact your campus admin.</p>
+        </div>
+      </div>
+    </div>
   );
 };
 

@@ -114,6 +114,16 @@ function App() {
                 </ProtectedRoute>
               } 
             />
+            <Route 
+              path="/admin/document-types" 
+              element={
+                <ProtectedRoute requiredRole="admin">
+                  <React.Suspense fallback={<div>Loading...</div>}>
+                    {React.createElement(React.lazy(() => import('./pages/admin/DocumentTypeManagement')))}
+                  </React.Suspense>
+                </ProtectedRoute>
+              } 
+            />
             
             {/* 404 Route */}
             <Route path="*" element={<div className="text-center p-5">Page Not Found</div>} />

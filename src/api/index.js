@@ -5,9 +5,6 @@ const API_URL = 'http://localhost:5000/api';
 // Create axios instance with base URL
 const api = axios.create({
   baseURL: API_URL,
-  headers: {
-    'Content-Type': 'application/json',
-  },
 });
 
 // Add request interceptor to include auth token in headers
@@ -22,6 +19,17 @@ api.interceptors.request.use(
       if (!config.headers['Authorization']) {
         config.headers['Authorization'] = `Bearer ${token}`;
       }
+    }
+
+    // If we're sending FormData, allow the browser to set the boundary
+    if (config.data instanceof FormData) {
+      delete config.headers['Content-Type'];
+    } else if (
+      config.data !== undefined &&
+      !config.headers['Content-Type'] &&
+      ['post', 'put', 'patch'].includes((config.method || '').toLowerCase())
+    ) {
+      config.headers['Content-Type'] = 'application/json';
     }
     return config;
   },
@@ -40,22 +48,38 @@ export const requestsAPI = {
   // Student endpoints
   createRequest: (requestData) => api.post('/requests', requestData),
   getStudentRequests: (studentId) => api.get(`/requests/student/${studentId}`),
+  getRequestById: (requestId) => api.get(`/requests/${requestId}`),
+  downloadDocument: (requestId) => {
+    const token = localStorage.getItem('token');
+    return `${API_URL}/requests/${requestId}/download?token=${token}`;
+  },
   
   // Admin endpoints
   getAllRequests: () => api.get('/requests'),
   updateRequestStatus: (requestId, statusData) => api.put(`/requests/${requestId}/status`, statusData),
-  uploadDocument: (requestId, documentData) => api.put(`/requests/${requestId}/upload`, documentData),
+  uploadDocument: (requestId, documentData) => api.post(`/requests/${requestId}/upload`, documentData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  }),
+  updateDocumentLink: (requestId, data) => api.put(`/requests/${requestId}/document-link`, data),
 };
 
 // Documents API calls
 export const documentsAPI = {
   getDocumentTypes: () => api.get('/documents'),
+  getAllDocumentTypes: () => api.get('/documents/types'),
+  getDocumentTypeById: (id) => api.get(`/documents/types/${id}`),
+  createDocumentType: (data) => api.post('/documents/types', data),
+  updateDocumentType: (id, data) => api.put(`/documents/types/${id}`, data),
+  deleteDocumentType: (id) => api.delete(`/documents/types/${id}`)
 };
 
 // User management API calls (admin only)
 export const userAPI = {
   getAllUsers: () => api.get('/users'),
   updateUserEligibility: (userId, eligibilityData) => api.put(`/users/${userId}/eligibility`, eligibilityData),
+  getStudentById: (studentId) => api.get(`/users/${studentId}`),
 };
 
 export default api;

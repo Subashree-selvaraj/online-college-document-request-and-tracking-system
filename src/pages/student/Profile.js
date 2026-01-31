@@ -45,66 +45,71 @@ const Profile = () => {
   }
 
   return (
-    <div className="student-profile">
-      <h1 className="mb-4">My Profile</h1>
+    <div className="page student-profile">
+      <div className="page-header">
+        <div>
+          <div className="page-title">My Profile</div>
+          <div className="page-subtitle">Your student information and account status.</div>
+        </div>
+      </div>
       
-      <Card className="shadow-sm mb-4">
-        <Card.Header className="bg-primary text-white">
-          <h5 className="mb-0">Personal Information</h5>
-        </Card.Header>
-        <Card.Body>
+      <div className="glass p-4 mb-4 fade-in-up">
+        <div className="d-flex justify-content-between align-items-center mb-3">
+          <div style={{ fontWeight: 850, fontSize: 18 }}>Personal Information</div>
+          <div className="chip">
+            <i className="bi bi-person-badge" />
+            <span style={{ textTransform: 'capitalize' }}>{profileData.role}</span>
+          </div>
+        </div>
           <Row>
             <Col md={6} className="mb-3">
-              <h6>Full Name</h6>
-              <p className="text-muted">{profileData.name}</p>
+              <div style={{ color: 'rgba(255,255,255,0.65)', fontWeight: 700 }}>Full Name</div>
+              <div style={{ fontWeight: 750 }}>{profileData.name}</div>
             </Col>
             <Col md={6} className="mb-3">
-              <h6>Email Address</h6>
-              <p className="text-muted">{profileData.email}</p>
+              <div style={{ color: 'rgba(255,255,255,0.65)', fontWeight: 700 }}>Email Address</div>
+              <div style={{ fontWeight: 750 }}>{profileData.email}</div>
             </Col>
             <Col md={6} className="mb-3">
-              <h6>Department</h6>
-              <p className="text-muted">{profileData.department}</p>
+              <div style={{ color: 'rgba(255,255,255,0.65)', fontWeight: 700 }}>Department</div>
+              <div style={{ fontWeight: 750 }}>{profileData.department}</div>
             </Col>
             <Col md={6} className="mb-3">
-              <h6>Semester</h6>
-              <p className="text-muted">{profileData.semester}</p>
+              <div style={{ color: 'rgba(255,255,255,0.65)', fontWeight: 700 }}>Semester</div>
+              <div style={{ fontWeight: 750 }}>{profileData.semester}</div>
             </Col>
             <Col md={6} className="mb-3">
-              <h6>Dues Status</h6>
-              <p>
+              <div style={{ color: 'rgba(255,255,255,0.65)', fontWeight: 700 }}>Dues Status</div>
+              <div>
                 <span className={`badge ${profileData.duesCleared ? 'bg-success' : 'bg-danger'}`}>
                   {profileData.duesCleared ? 'Cleared' : 'Pending'}
                 </span>
-              </p>
+              </div>
             </Col>
             <Col md={6} className="mb-3">
-              <h6>Account Type</h6>
-              <p className="text-muted text-capitalize">{profileData.role}</p>
+              <div style={{ color: 'rgba(255,255,255,0.65)', fontWeight: 700 }}>Account Type</div>
+              <div style={{ fontWeight: 750, textTransform: 'capitalize' }}>{profileData.role}</div>
             </Col>
           </Row>
-        </Card.Body>
-      </Card>
+      </div>
       
-      <Card className="shadow-sm">
-        <Card.Header className="bg-primary text-white">
-          <h5 className="mb-0">Account Settings</h5>
-        </Card.Header>
-        <Card.Body>
+      <div className="glass p-4 fade-in-up">
+        <div className="d-flex justify-content-between align-items-center mb-3">
+          <div style={{ fontWeight: 850, fontSize: 18 }}>Account Settings</div>
+        </div>
           <Row className="mb-3">
             <Col md={12}>
-              <Button variant="outline-primary" className="me-2">
+              <Button className="btn-soft me-2" variant="outline-light">
                 <i className="bi bi-key me-2"></i>
                 Change Password
               </Button>
-              <Button variant="outline-secondary">
+              <Button className="btn-soft" variant="outline-light">
                 <i className="bi bi-envelope me-2"></i>
                 Update Email Preferences
               </Button>
             </Col>
           </Row>
-        </Card.Body>
-      </Card>
+      </div>
     </div>
   );
 };

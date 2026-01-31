@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Container, Row, Col, Card, Table, Form, Button, Badge, Modal, Spinner, Alert } from 'react-bootstrap';
+import { Row, Col, Table, Form, Button, Badge, Modal, Spinner, Alert } from 'react-bootstrap';
 import { userAPI } from '../../api';
 
 const UserManagement = () => {
@@ -83,140 +83,132 @@ const UserManagement = () => {
     .map(user => user.department))];
 
   return (
-    <Container fluid className="py-4">
-      <Row className="mb-4">
-        <Col>
-          <h2 className="mb-4">User Management</h2>
-          
-          {error && <Alert variant="danger">{error}</Alert>}
-          
-          <Card>
-            <Card.Header>
-              <Row>
-                <Col md={3}>
-                  <Form.Group>
-                    <Form.Control 
-                      type="text" 
-                      placeholder="Search by name or email"
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                    />
-                  </Form.Group>
-                </Col>
-                <Col md={3}>
-                  <Form.Group>
-                    <Form.Select 
-                      value={filterRole}
-                      onChange={(e) => setFilterRole(e.target.value)}
-                    >
-                      <option value="all">All Roles</option>
-                      <option value="student">Students</option>
-                      <option value="admin">Admins</option>
-                    </Form.Select>
-                  </Form.Group>
-                </Col>
-                <Col md={3}>
-                  <Form.Group>
-                    <Form.Select 
-                      value={filterDepartment}
-                      onChange={(e) => setFilterDepartment(e.target.value)}
-                      disabled={departments.length === 0}
-                    >
-                      <option value="all">All Departments</option>
-                      {departments.map(dept => (
-                        <option key={dept} value={dept}>{dept}</option>
-                      ))}
-                    </Form.Select>
-                  </Form.Group>
-                </Col>
-                <Col md={3} className="text-end">
-                  <Button 
-                    variant="primary" 
-                    onClick={fetchUsers}
-                    disabled={loading}
-                  >
-                    {loading ? (
-                      <>
-                        <Spinner
-                          as="span"
-                          animation="border"
-                          size="sm"
-                          role="status"
-                          aria-hidden="true"
-                        />
-                        <span className="ms-2">Loading...</span>
-                      </>
-                    ) : (
-                      'Refresh'
-                    )}
-                  </Button>
-                </Col>
-              </Row>
-            </Card.Header>
-            <Card.Body>
-              {loading ? (
-                <div className="text-center py-5">
-                  <Spinner animation="border" />
-                </div>
-              ) : filteredUsers.length === 0 ? (
-                <Alert variant="info">No users found matching the criteria.</Alert>
-              ) : (
-                <Table responsive hover>
-                  <thead>
-                    <tr>
-                      <th>Name</th>
-                      <th>Email</th>
-                      <th>Role</th>
-                      <th>Department</th>
-                      <th>Semester</th>
-                      <th>Dues Status</th>
-                      <th>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredUsers.map(user => (
-                      <tr key={user._id}>
-                        <td>{user.name}</td>
-                        <td>{user.email}</td>
-                        <td>
-                          <Badge bg={user.role === 'admin' ? 'danger' : 'primary'}>
-                            {user.role}
-                          </Badge>
-                        </td>
-                        <td>{user.department || '-'}</td>
-                        <td>{user.semester || '-'}</td>
-                        <td>
-                          {user.role === 'student' ? (
-                            <Badge bg={user.duesCleared ? 'success' : 'warning'}>
-                              {user.duesCleared ? 'Cleared' : 'Pending'}
-                            </Badge>
-                          ) : (
-                            '-'
-                          )}
-                        </td>
-                        <td>
-                          {user.role === 'student' && (
-                            <Button 
-                              variant="outline-primary" 
-                              size="sm"
-                              onClick={() => handleUpdateEligibility(user)}
-                            >
-                              Update Eligibility
-                            </Button>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </Table>
-              )}
-            </Card.Body>
-          </Card>
-        </Col>
-      </Row>
+    <div className="page">
+      <div className="page-header">
+        <div>
+          <div className="page-title">User Management</div>
+          <div className="page-subtitle">
+            View and manage students and admins. Update dues status for students.
+          </div>
+        </div>
+        <Button
+          variant="outline-light"
+          className="btn-soft"
+          onClick={fetchUsers}
+          disabled={loading}
+        >
+          {loading ? (
+            <>
+              <Spinner as="span" animation="border" size="sm" className="me-2" />
+              Loading...
+            </>
+          ) : (
+            'Refresh'
+          )}
+        </Button>
+      </div>
 
-      {/* Modal for updating eligibility */}
-      <Modal show={showModal} onHide={handleModalClose}>
+      {error && <Alert variant="danger">{error}</Alert>}
+
+      <div className="glass p-3 mb-4 fade-in-up">
+        <Row className="g-2 mb-3">
+          <Col md={3}>
+            <Form.Control
+              type="text"
+              placeholder="Search by name or email"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </Col>
+          <Col md={3}>
+            <Form.Select value={filterRole} onChange={(e) => setFilterRole(e.target.value)}>
+              <option value="all">All Roles</option>
+              <option value="student">Students</option>
+              <option value="admin">Admins</option>
+            </Form.Select>
+          </Col>
+          <Col md={3}>
+            <Form.Select
+              value={filterDepartment}
+              onChange={(e) => setFilterDepartment(e.target.value)}
+              disabled={departments.length === 0}
+            >
+              <option value="all">All Departments</option>
+              {departments.map(dept => (
+                <option key={dept} value={dept}>{dept}</option>
+              ))}
+            </Form.Select>
+          </Col>
+        </Row>
+      </div>
+
+      <div className="glass table-wrap fade-in-up">
+        <div className="p-3">
+          {loading ? (
+            <div className="text-center py-5">
+              <Spinner animation="border" className="text-light" />
+              <p className="mt-2 text-muted">Loading users...</p>
+            </div>
+          ) : filteredUsers.length === 0 ? (
+            <div className="text-center py-5 text-muted">
+              <i className="bi bi-people fs-1" />
+              <p className="mt-2">No users found matching the criteria.</p>
+            </div>
+          ) : (
+            <Table responsive hover className="table-glass align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Department</th>
+                  <th>Semester</th>
+                  <th>Dues Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredUsers.map(user => (
+                  <tr key={user._id}>
+                    <td className="fw-medium">{user.name}</td>
+                    <td>{user.email}</td>
+                    <td>
+                      <Badge bg={user.role === 'admin' ? 'danger' : 'primary'}>
+                        {user.role}
+                      </Badge>
+                    </td>
+                    <td>{user.department || '—'}</td>
+                    <td>{user.semester || '—'}</td>
+                    <td>
+                      {user.role === 'student' ? (
+                        <Badge bg={user.duesCleared ? 'success' : 'warning'}>
+                          {user.duesCleared ? 'Cleared' : 'Pending'}
+                        </Badge>
+                      ) : (
+                        '—'
+                      )}
+                    </td>
+                    <td>
+                      {user.role === 'student' && (
+                        <Button
+                          variant="outline-light"
+                          size="sm"
+                          className="btn-soft"
+                          onClick={() => handleUpdateEligibility(user)}
+                        >
+                          Update Eligibility
+                        </Button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          )}
+        </div>
+      </div>
+
+      <Modal show={showModal} onHide={handleModalClose} centered className="modal-dark">
         <Modal.Header closeButton>
           <Modal.Title>Update Eligibility Status</Modal.Title>
         </Modal.Header>
@@ -250,7 +242,7 @@ const UserManagement = () => {
           </Button>
         </Modal.Footer>
       </Modal>
-    </Container>
+    </div>
   );
 };
 
