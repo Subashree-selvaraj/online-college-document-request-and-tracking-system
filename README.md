@@ -8,80 +8,81 @@ https://github.com/user-attachments/assets/14f1e68a-2169-4c2a-bdf9-a8ef1dcdc487
 
 
 
+# 📄 CampusDoc – Online College Document Request & Tracking System
 
+CampusDoc is a full-stack MERN web application designed to digitalize the college document request process.  
+It solves a real-world problem where students repeatedly visit college offices for documents and administrators handle requests manually.
 
+With CampusDoc, students can request documents online and track their status, while admins can manage requests, upload issued documents, and notify students efficiently.
 
+---
 
+## 📌 Problem Statement
 
+In many colleges, the process of requesting documents such as bonafide certificates, transcripts, and ID letters is manual:
+- Students must visit offices multiple times
+- Requests are tracked on paper
+- Admins face workload and inefficiency
+- No transparency for students
 
+CampusDoc aims to **automate, simplify, and bring transparency** to this process.
 
-# Getting Started with Create React App
+---
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+## 🚀 Features
 
-## Available Scripts
+### 👨‍🎓 Student Module
+- User registration & login
+- Submit document requests online
+- Track request status (Pending / Approved / Rejected)
+- Receive email notifications
+- Download issued documents in PDF format
 
-In the project directory, you can run:
+### 🧑‍💼 Admin Module
+- View all student requests
+- Approve or reject requests
+- Upload issued documents (PDF)
+- Send automated email notifications
+- Manage requests through a dashboard
 
-### `npm start`
+---
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## 🛠 Tech Stack
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+### Frontend
+- React  
+- React Router  
+- Formik  
+- Yup  
+- Bootstrap  
+- Axios  
 
-### `npm test`
+### Backend
+- Node.js  
+- Express.js  
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### Database
+- MongoDB  
+- Mongoose  
 
-### `npm run build`
+### Authentication & Security
+- JSON Web Tokens (JWT)  
+- bcryptjs  
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+### File Handling & Email
+- Multer  
+- Cloudinary  
+- Nodemailer  
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+---
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## 🧱 System Architecture
 
-### `npm run eject`
+- React handles UI and routing
+- Express & Node.js provide REST APIs
+- MongoDB stores users, requests, and metadata
+- Cloudinary stores uploaded PDF documents
+- Nodemailer sends email notifications
+- JWT ensures secure authentication
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+---
